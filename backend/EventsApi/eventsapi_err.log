@@ -1,0 +1,12 @@
+You must install .NET to run this application.
+
+App: J:\Proiect Unihack\backend\EventsApi\bin\Debug\net8.0\EventsApi.exe
+Architecture: x64
+App host version: 8.0.18
+.NET location: Not found
+
+Learn more:
+https://aka.ms/dotnet/app-launch-failed
+
+Download the .NET runtime:
+https://aka.ms/dotnet-core-applaunch?missing_runtime=true&arch=x64&rid=win-x64&os=win10&apphost_version=8.0.18

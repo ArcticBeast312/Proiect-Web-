@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CityBeat - Landing Page</title>
+  <link rel="stylesheet" href="../header/header.css">
+  <link rel="stylesheet" href="landinPage.css">
+  <script src="/image-fallback.js" defer></script>
+</head>
+<body>
+
+  <!-- HEADER (loaded from header.html) -->
+  <div id="site-header"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-image">
+      <div class="hero-overlay">
+        <h1 class="hero-title">Discover Your City’s Pulse</h1>
+
+        <p class="hero-subtext">
+          CityBeat is your go-to platform for discovering and engaging with local
+          events, initiatives, and classes. Explore a diverse range of activities,
+          all in one place.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#auth-modal" class="btn-filled">Explore Events</a>
+          <a href="#auth-modal" class="btn-outline-dark">Create Event</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPCOMING EVENTS -->
+  <section class="events-section">
+    <h2 class="section-title">Upcoming Events</h2>
+
+    <div class="events-wrapper">
+      <div class="events-grid">
+        <div class="event-card">
+          <div class="event-img" style="background-image: url('https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=60');"></div>
+          <h3 class="event-title">Cooking Class</h3>
+          <p class="event-desc">Learn to cook delicious meals from scratch.</p>
+        </div>
+
+        <div class="event-card">
+          <div class="event-img" style="background-image: url('https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=900&q=60');"></div>
+          <h3 class="event-title">Music Festival</h3>
+          <p class="event-desc">Experience live music and great energy.</p>
+        </div>
+
+        <div class="event-card">
+          <div class="event-img" style="background-image: url('https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=900&q=60');"></div>
+          <h3 class="event-title">Art Workshop</h3>
+          <p class="event-desc">Unleash your creativity with painting.</p>
+        </div>
+
+        <div class="event-card">
+          <div class="event-img" style="background-image: url('https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?w=900&q=60');"></div>
+          <h3 class="event-title">Dance Class</h3>
+          <p class="event-desc">Learn the basics of salsa dancing.</p>
+        </div>
+
+        <div class="event-card">
+          <div class="event-img" style="background-image: url('https://images.unsplash.com/photo-1558611848-73f7eb4001a2?w=900&q=60');"></div>
+          <h3 class="event-title">Fitness & Wellness</h3>
+          <p class="event-desc">Join relaxing yoga and stretching sessions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // load the header fragment and insert into the page (from top-level header/ folder)
+    fetch('../header/header.html')
+      .then(r => r.text())
+      .then(html => {
+        document.getElementById('site-header').innerHTML = html;
+  // On landing page show Explore/Create and auth buttons; hide search and user buttons
+  const top = document.querySelector('.top-nav'); if (top) top.style.display = 'none';
+  const search = document.querySelector('.search-group'); if (search) search.style.display = 'none';
+  const userBtns = document.querySelector('.user-buttons'); if (userBtns) userBtns.style.display = 'none';
+  const auth = document.querySelector('.auth-buttons'); if (auth) auth.style.display = 'flex';
+  const exploreGroup = document.querySelector('.explore-create'); if (exploreGroup) exploreGroup.style.display = 'flex';
+  // Initialize header search + location suggestions after dynamic injection
+  const initTry = () => { if(window.reinitCityBeatHeader) window.reinitCityBeatHeader(); };
+  setTimeout(initTry, 50);
+      })
+      .catch(e => console.warn('Failed to load header:', e));
+  </script>
+
+  <!-- Header initialization script (works across all pages) -->
+  <script src="../header/header-init.js"></script>
+
+  <script type="module" src="../dist/main.js"></script>
+</body>
+</html>

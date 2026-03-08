@@ -1,0 +1,202 @@
+{
+  "users": {
+    "demo": {
+      "favorites": [
+        55,
+        31,
+        56,
+        37,
+        1
+      ],
+      "saved": [
+        55,
+        56
+      ],
+      "reserved": [
+        6,
+        1,
+        31,
+        37
+      ],
+      "notifications": [
+        {
+          "id": "1763293204475",
+          "timestamp": "2025-11-16T11:40:04.475Z",
+          "message": "Added to favorites: Mindful Running Session",
+          "eventId": 55,
+          "read": false
+        },
+        {
+          "id": "1763293205186",
+          "timestamp": "2025-11-16T11:40:05.186Z",
+          "message": "Saved event: Mindful Running Session",
+          "eventId": 55,
+          "read": false
+        },
+        {
+          "id": "1763293247531",
+          "timestamp": "2025-11-16T11:40:47.531Z",
+          "message": "Reserved a ticket for Community Yoga Morning",
+          "eventId": 6,
+          "read": false
+        },
+        {
+          "id": "1763299514595",
+          "timestamp": "2025-11-16T13:25:14.595Z",
+          "message": "Added to favorites: Summer Jazz Night",
+          "eventId": 1,
+          "read": false
+        },
+        {
+          "id": "1763299515168",
+          "timestamp": "2025-11-16T13:25:15.168Z",
+          "message": "Saved event: Summer Jazz Night",
+          "eventId": 1,
+          "read": false
+        },
+        {
+          "id": "1763299526453",
+          "timestamp": "2025-11-16T13:25:26.453Z",
+          "message": "Reserved a ticket for Summer Jazz Night",
+          "eventId": 1,
+          "read": false
+        },
+        {
+          "id": "1763299796384",
+          "timestamp": "2025-11-16T13:29:56.384Z",
+          "message": "Added to favorites: Indie Film Screening",
+          "eventId": 31,
+          "read": false
+        },
+        {
+          "id": "1763299797467",
+          "timestamp": "2025-11-16T13:29:57.467Z",
+          "message": "Saved event: Indie Film Screening",
+          "eventId": 31,
+          "read": false
+        },
+        {
+          "id": "1763299797919",
+          "timestamp": "2025-11-16T13:29:57.919Z",
+          "message": "Removed from saved: Indie Film Screening",
+          "eventId": 31,
+          "read": false
+        },
+        {
+          "id": "1763299810379",
+          "timestamp": "2025-11-16T13:30:10.379Z",
+          "message": "Reserved a ticket for Indie Film Screening",
+          "eventId": 31,
+          "read": false
+        },
+        {
+          "id": "1763300121085",
+          "timestamp": "2025-11-16T13:35:21.085Z",
+          "message": "Added to favorites: Gala Charity Dinner",
+          "eventId": 56,
+          "read": false
+        },
+        {
+          "id": "1763300122769",
+          "timestamp": "2025-11-16T13:35:22.769Z",
+          "message": "Saved event: Gala Charity Dinner",
+          "eventId": 56,
+          "read": false
+        },
+        {
+          "id": "1763302029440",
+          "timestamp": "2025-11-16T14:07:09.440Z",
+          "message": "Removed from favorites: Summer Jazz Night",
+          "eventId": 1,
+          "read": false
+        },
+        {
+          "id": "1763302031147",
+          "timestamp": "2025-11-16T14:07:11.147Z",
+          "message": "Removed from saved: Summer Jazz Night",
+          "eventId": 1,
+          "read": false
+        },
+        {
+          "id": "1763302033975",
+          "timestamp": "2025-11-16T14:07:13.975Z",
+          "message": "Saved event: Summer Jazz Night",
+          "eventId": 1,
+          "read": false
+        },
+        {
+          "id": "1763305547295",
+          "timestamp": "2025-11-16T15:05:47.295Z",
+          "message": "Added to favorites: Summer Jazz Night",
+          "eventId": 1,
+          "read": false
+        },
+        {
+          "id": "1763305548892",
+          "timestamp": "2025-11-16T15:05:48.892Z",
+          "message": "Removed from saved: Summer Jazz Night",
+          "eventId": 1,
+          "read": false
+        },
+        {
+          "id": "1763306912289",
+          "timestamp": "2025-11-16T15:28:32.289Z",
+          "message": "Added to favorites: Photography Exhibit: Urban Life",
+          "eventId": 37,
+          "read": false
+        },
+        {
+          "id": "1763306915151",
+          "timestamp": "2025-11-16T15:28:35.151Z",
+          "message": "Saved event: Photography Exhibit: Urban Life",
+          "eventId": 37,
+          "read": false
+        },
+        {
+          "id": "1763306916385",
+          "timestamp": "2025-11-16T15:28:36.385Z",
+          "message": "Removed from saved: Photography Exhibit: Urban Life",
+          "eventId": 37,
+          "read": false
+        },
+        {
+          "id": "1763306931518",
+          "timestamp": "2025-11-16T15:28:51.518Z",
+          "message": "Reserved a ticket for Photography Exhibit: Urban Life",
+          "eventId": 37,
+          "read": false
+        }
+      ],
+      "password": "",
+      "notificationsEnabled": true,
+      "profile": {
+        "name": "Milo James",
+        "email": "milo.james@example.com",
+        "summary": "",
+        "country": "",
+        "city": "",
+        "street": "",
+        "avatarDataUrl": "https://randomuser.me/api/portraits/men/75.jpg"
+      }
+    },
+    "milo": {
+      "favorites": [
+        "ev-jazz-1"
+      ],
+      "saved": [],
+      "reserved": [],
+      "notifications": [],
+      "password": "",
+      "notificationsEnabled": true,
+      "profile": {
+        "name": "Milo James",
+        "email": "milo.james@example.com",
+        "summary": "",
+        "country": "",
+        "city": "",
+        "street": "",
+        "avatarDataUrl": "https://randomuser.me/api/portraits/men/75.jpg"
+      }
+    }
+  }
+}

@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CityBeat — Main Page</title>
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="/header/header.css">
+  <script src="/image-fallback.js" defer></script>
+</head>
+<body>
+  <!-- auth gate: redirect to login if not logged in -->
+  <script>
+    if (!localStorage.getItem('isLoggedIn')) {
+      // not logged in -> send to login page
+      window.location.href = '/logIn/login.html';
+    }
+  </script>
+
+  <!-- Shared header will be injected here -->
+  <div id="site-header" style="min-height:74px;background:#4E8A5D;">
+    <nav class="navbar" style="display:flex;justify-content:space-between;align-items:center;width:100%;height:74px;padding:0 40px;box-sizing:border-box;">
+      <div class="navbar-left" style="display:flex;align-items:center;">
+        <div class="logo-wrap" style="width:54px;height:54px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#4E8A5D;">
+          <img src="/Imagini_landingPage/CityBeat.png" alt="CityBeat" class="logo-img" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <span class="logo-text" style="color:#fff;font-weight:800;font-size:18px;margin-left:12px;">CityBeat</span>
+        <nav class="top-nav" style="display:flex;gap:14px;margin-left:8px;align-items:center;">
+          <a class="nav-text" id="nav-home" href="/landingPage/landingPage.html" style="background:transparent;border:none;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;padding:6px 8px;border-radius:6px;">Home</a>
+          <a class="nav-text" href="/events/index.html" style="background:transparent;border:none;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;padding:6px 8px;border-radius:6px;">Events</a>
+          <a class="nav-text" href="/AboutUs/index.html" style="background:transparent;border:none;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;padding:6px 8px;border-radius:6px;">About Us</a>
+          <a class="nav-text" href="/contact-us/index.html" style="background:transparent;border:none;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;padding:6px 8px;border-radius:6px;">Contact Us</a>
+        </nav>
+      </div>
+      <div class="navbar-right" style="display:flex;align-items:center;gap:12px;">
+        <div class="user-buttons" style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-notif" title="Notifications" style="background:transparent;border:none;cursor:pointer;position:relative;">
+            <img class="icon" src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/icons/bell.svg" alt="notifications" style="width:24px;height:24px;filter:invert(1);">
+          </button>
+          <button class="btn-profile-image" title="Profile" style="background:transparent;border:none;cursor:pointer;width:36px;height:36px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+            <img class="profile-img" src="https://randomuser.me/api/portraits/men/75.jpg" alt="profile" style="width:100%;height:100%;object-fit:cover;">
+          </button>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/Imagini_landingPage/background.jfif') center/cover no-repeat, #111;">
+    <div class="hero-inner">
+  <h1>Discover Your City's Pulse</h1>
+  <p>Explore events, connect with locals, and experience the best our city has to offer.</p>
+  <a class="cta" href="/events/index.html">Explore Events</a>
+    </div>
+  </section>
+
+  <main class="content">
+    <section class="featured">
+      <h2>Featured Events (Today)</h2>
+      <div id="main-featured" class="cards">
+        <!-- featured events for today will be populated here (via JS) -->
+      </div>
+    </section>
+
+    <section class="favorites">
+      <h2>❤️ My Favorites</h2>
+      <div id="main-favorites" class="cards">
+        <!-- favorite events will be populated here -->
+      </div>
+    </section>
+
+    <section class="saved">
+      <h2>🔖 Saved Events</h2>
+      <div id="main-saved" class="cards">
+        <!-- saved events will be populated here -->
+      </div>
+    </section>
+
+    <section class="categories">
+      <h2>Categories</h2>
+      <div class="cats">
+        <!-- Clickable tiles (horizontal scroll) -->
+        <div id="main-cats-tiles" class="cat-tiles" aria-label="Categories"></div>
+      </div>
+    </section>
+
+    <section class="upcoming">
+      <h2>Upcoming Events</h2>
+      <div class="cards small" id="main-upcoming">
+        <!-- upcoming events (populated by script) -->
+      </div>
+    </section>
+  </main>
+  <!-- footer injected from separate folder -->
+  <div id="site-footer"></div>
+  <script>
+    // Header is now inline, no fetch needed
+    window.__homeHeaderLoaded = true;
+    
+    // Set up header interactions and notifications
+    (function(){
+          if(!document.querySelector('.profile-dropdown')){
+            const wrap = document.createElement('div'); wrap.className = 'profile-dropdown';
+            wrap.innerHTML = `
+              <div class="pd-inner">
+                <div class="pd-header"><img src="https://randomuser.me/api/portraits/men/75.jpg"><div><div class="pd-name">Milo James</div><div style="font-size:12px;color:#666">milo.james@example.com</div></div></div>
+                <div class="pd-sep"></div>
+                <ul class="pd-list">
+                  <li data-action="profile"><span class="pd-icon">👤</span><span>Profile</span><span>➡</span></li>
+                  <li data-action="dashboard"><span class="pd-icon">≡</span><span>Dashboard</span><span>➡</span></li>
+                  <li data-action="settings"><span class="pd-icon">⚙️</span><span>Settings</span><span>➡</span></li>
+                  <li data-action="feedback"><span class="pd-icon">✉️</span><span>Give us feedback</span><span>➡</span></li>
+                  <li data-action="logout"><span class="pd-icon">📖</span><span>Logout</span><span>➡</span></li>
+                </ul>
+              </div>
+            `;
+            document.body.appendChild(wrap);
+          }
+        })();
+
+    fetch('/footer/footer.html')
+      .then(r => r.text())
+      .then(html => document.getElementById('site-footer').innerHTML = html)
+      .catch(e => console.warn('Footer load failed', e));
+
+  // Populate categories on main page as horizontal tiles and show upcoming events (next 7 days)
+  (function(){
+    const tiles = document.getElementById('main-cats-tiles');
+    const upcomingEl = document.getElementById('main-upcoming');
+    if(!tiles) return;
+
+    async function fetchCategories(){
+      window.citybeatApiBase = window.citybeatApiBase || '';
+      const API_BASE_CANDIDATES = ['', 'http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:5000', 'http://127.0.0.1:5000'];
+      for(const base of API_BASE_CANDIDATES){
+        try{
+          const url = (base || '') + '/api/events/categories';
+          const r = await fetch(url);
+          if(r.ok){
+            const cats = await r.json();
+            if(Array.isArray(cats) && cats.length) return cats;
+          }
+        }catch(e){ /* try next */ }
+      }
+      // if we reached here and one of the remote hosts responded earlier, ensure global base is filled
+      for(const base of API_BASE_CANDIDATES){
+        try{
+          const url = (base || '') + '/api/events/categories';
+          const r = await fetch(url);
+          if(r.ok){ window.citybeatApiBase = base || ''; break; }
+        }catch(e){}
+      }
+      // fallback: static file
+      try{
+        const r2 = await fetch('/events/events.json');
+        if(r2.ok){
+          const all = await r2.json();
+          return Array.from(new Set(all.map(e=>e.category))).sort();
+        }
+      }catch(e){ }
+      return [];
+    }
+
+    function renderTiles(cats){
+      const categoryImages = {
+        "Music": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=70",
+        "Tech": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=70",
+        "Film": "https://images.unsplash.com/photo-1505685296765-3a2736de412f?auto=format&fit=crop&w=600&q=70",
+        "Market": "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=70",
+        "Workshop": "https://images.unsplash.com/photo-1511763368359-889c1b3f2f5a?auto=format&fit=crop&w=800&q=70",
+        "Health": "https://images.unsplash.com/photo-1526403224749-1e20f4e4c6d1?auto=format&fit=crop&w=800&q=70",
+        "Education": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=70",
+        "Theatre": "https://images.unsplash.com/photo-1558980394-0c0b8adf3d8b?auto=format&fit=crop&w=800&q=70",
+        "Literature": "https://images.unsplash.com/photo-1509099836639-18ba5bd8ae24?auto=format&fit=crop&w=800&q=70",
+        "Family": "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=800&q=70",
+        "Food": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=70",
+        "Sport": "https://images.unsplash.com/photo-1509228627159-645f5e93b9c9?auto=format&fit=crop&w=800&q=70",
+        "Art": "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?auto=format&fit=crop&w=800&q=70",
+        "Business": "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=800&q=70",
+        "Games": "https://images.unsplash.com/photo-1528747029046-1622b72b3858?auto=format&fit=crop&w=800&q=70",
+        "Dance": "https://images.unsplash.com/photo-1519669556872-6fae8f1f0e9c?auto=format&fit=crop&w=800&q=70",
+        "Craft": "https://images.unsplash.com/photo-1520975914395-ea2fa9f8d0b6?auto=format&fit=crop&w=800&q=70",
+        "Science": "https://images.unsplash.com/photo-1508610048659-a06f3b2d7f92?auto=format&fit=crop&w=800&q=70",
+        "Comedy": "https://images.unsplash.com/photo-1513185158878-9ad7f83c7160?auto=format&fit=crop&w=800&q=70",
+        "Charity": "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=800&q=70",
+        "_default": "https://images.unsplash.com/photo-1505685296765-3a2736de412f?auto=format&fit=crop&w=600&q=70"
+      };
+      // Fallback static list if API returned empty
+      if(!cats || !cats.length){
+        cats = Object.keys(categoryImages).filter(k=>k !== '_default');
+      }
+      tiles.innerHTML = cats.map(c=>`<button class="cat" data-cat="${c}"><div class="cat-thumb" aria-hidden data-loaded="0"></div><div class="cat-label">${c}</div></button>`).join('');
+      tiles.querySelectorAll('.cat').forEach(b=> {
+        if(!b.dataset.clickBound) {
+          b.dataset.clickBound = '1';
+          b.addEventListener('click', ()=>{
+            const v = b.getAttribute('data-cat');
+            const q = v ? '?category=' + encodeURIComponent(v) : '';
+            location.href = '/events/index.html' + q;
+          });
+        }
+      });
+      // apply per-category thumbnails
+      tiles.querySelectorAll('.cat').forEach(b=>{
+        const cat = b.getAttribute('data-cat');
+        const thumb = b.querySelector('.cat-thumb');
+        if(!thumb || thumb.getAttribute('data-loaded') !== '0') return; // Skip if already processed
+        const url = categoryImages[cat] || categoryImages._default;
+        if(thumb){
+          thumb.setAttribute('data-loading','1'); // Mark as loading
+          const img = new Image();
+          img.onload = ()=>{ thumb.style.backgroundImage = `url(${url})`; thumb.setAttribute('data-loaded','1'); };
+          img.onerror = ()=>{ thumb.style.backgroundImage = 'linear-gradient(135deg,#ccc,#aaa)'; thumb.setAttribute('data-loaded','0'); };
+          img.src = url;
+        }
+      });
+    }
+
+    // Featured (today) loading — similar approach to upcoming, but dateFilter=today
+    async function loadFeatured(){
+      const container = document.getElementById('main-featured');
+      if(!container) return;
+      const userKeyVariants = ['userName','username','user'];
+      let uname = '';
+      for(const k of userKeyVariants){ const v = localStorage.getItem(k); if(v){ uname = v; break; } }
+      let userCity = localStorage.getItem('userCity') || '';
+      // attempt to fetch city if not cached
+      if(!userCity && uname){
+        try {
+          const profileRes = await fetch('/api/user/' + encodeURIComponent(uname) + '/profile');
+          if(profileRes.ok){ const prof = await profileRes.json(); if(prof && prof.city){ userCity = prof.city; localStorage.setItem('userCity', userCity); } }
+        } catch(e) {}
+      }
+      const API_BASE_CANDIDATES = ['', 'http://localhost:3000', 'http://127.0.0.1:3000'];
+      // Strategy: fetch wide upcoming range then filter for user's city upcoming first
+      for(const base of API_BASE_CANDIDATES){
+        try {
+          const url = (base || '') + '/api/events?page=1&pageSize=1000&sort=date-asc';
+          const r = await fetch(url);
+          if(!r.ok) throw new Error('api fail');
+          const js = await r.json();
+          let items = js.items || [];
+          const today = new Date();
+          items = items.filter(e => new Date(e.date) >= today);
+          if(userCity){
+            const cityItems = items.filter(e => String(e.city).toLowerCase() === String(userCity).toLowerCase()).slice(0,3);
+            if(cityItems.length){
+              window.citybeatApiBase = base || window.citybeatApiBase || '';
+              container.innerHTML = cityItems.map(it=>`<article class="card" data-event-id="${it.id}"><img width="320" height="180" loading="eager" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect fill=%22%234E8A5D%22 width=%22320%22 height=%22180%22/%3E%3Ctext fill=%22white%22 font-family=%22Arial%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EEvent%3C/text%3E%3C/svg%3E'" src="${it.thumb || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=800&q=80'}" alt="${it.title}"><h3>${it.title}</h3><p>${it.short}</p></article>`).join('');
+              container.querySelectorAll('.card').forEach(c=> {
+                if(!c.dataset.clickBound) {
+                  c.dataset.clickBound = '1';
+                  c.addEventListener('click', ()=>{
+                    const id = c.getAttribute('data-event-id');
+                    location.href = '/events/index.html?eventId=' + encodeURIComponent(id);
+                  });
+                }
+              });
+              return;
+            }
+          }
+          // Fallback: just take first 3 upcoming overall
+          if(items.length){
+            const first = items.slice(0,3);
+            window.citybeatApiBase = base || window.citybeatApiBase || '';
+            container.innerHTML = first.map(it=>`<article class="card" data-event-id="${it.id}"><img width="320" height="180" loading="eager" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect fill=%22%234E8A5D%22 width=%22320%22 height=%22180%22/%3E%3Ctext fill=%22white%22 font-family=%22Arial%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EEvent%3C/text%3E%3C/svg%3E'" src="${it.thumb || 'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&w=800&q=80'}" alt="${it.title}"><h3>${it.title}</h3><p>${it.short}</p></article>`).join('');
+            container.querySelectorAll('.card').forEach(c=> {
+              if(!c.dataset.clickBound) {
+                c.dataset.clickBound = '1';
+                c.addEventListener('click', ()=>{
+                  const id = c.getAttribute('data-event-id');
+                  location.href = '/events/index.html?eventId=' + encodeURIComponent(id);
+                });
+              }
+            });
+            return;
+          }
+        } catch(e){ /* try next */ }
+      }
+      // final fallback static file
+      try{
+        const r2 = await fetch('/events/events.json');
+        if(!r2.ok) throw new Error('static no');
+        let all = await r2.json();
+        const today = new Date();
+        all = all.filter(e => new Date(e.date) >= today).sort((a,b)=> new Date(a.date)-new Date(b.date));
+        if(userCity){
+          const cityItems = all.filter(e => String(e.city).toLowerCase() === String(userCity).toLowerCase()).slice(0,3);
+          if(cityItems.length){
+            container.innerHTML = cityItems.map(it=>`<article class="card" data-event-id="${it.id}"><img width="320" height="180" loading="eager" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect fill=%22%234E8A5D%22 width=%22320%22 height=%22180%22/%3E%3Ctext fill=%22white%22 font-family=%22Arial%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EEvent%3C/text%3E%3C/svg%3E'" src="${it.thumb || 'https://images.unsplash.com/photo-1505685296765-3a2736de412f?auto=format&fit=crop&w=800&q=70'}" alt="${it.title}"><h3>${it.title}</h3><p>${it.short}</p></article>`).join('');
+            container.querySelectorAll('.card').forEach(c=> {
+              if(!c.dataset.clickBound) {
+                c.dataset.clickBound = '1';
+                c.addEventListener('click', ()=>{
+                  const id = c.getAttribute('data-event-id');
+                  location.href = '/events/index.html?eventId=' + encodeURIComponent(id);
+                });
+              }
+            });
+            return;
+          }
+        }
+        const first = all.slice(0,3);
+        if(first.length){
+          container.innerHTML = first.map(it=>`<article class="card" data-event-id="${it.id}"><img width="320" height="180" loading="eager" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect fill=%22%234E8A5D%22 width=%22320%22 height=%22180%22/%3E%3Ctext fill=%22white%22 font-family=%22Arial%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EEvent%3C/text%3E%3C/svg%3E'" src="${it.thumb || 'https://images.unsplash.com/photo-1505685296765-3a2736de412f?auto=format&fit=crop&w=800&q=70'}" alt="${it.title}"><h3>${it.title}</h3><p>${it.short}</p></article>`).join('');
+          container.querySelectorAll('.card').forEach(c=> {
+            if(!c.dataset.clickBound) {
+              c.dataset.clickBound = '1';
+              c.addEventListener('click', ()=>{
+                const id = c.getAttribute('data-event-id');
+                location.href = '/events/index.html?eventId=' + encodeURIComponent(id);
+              });
+            }
+          });
+        }
+      } catch(e){ /* give up */ }
+    }
+
+    async function loadUpcoming(){
+      if(!upcomingEl) return;
+      const API_BASE_CANDIDATES = ['', 'http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:5000', 'http://127.0.0.1:5000'];
+      // try API candidates first
+      for(const base of API_BASE_CANDIDATES){
+        try{
+          const url = (base || '') + '/api/events?page=1&pageSize=1000&dateFilter=7days&sort=date-asc';
+          const r = await fetch(url);
+          if(!r.ok) throw new Error('no api');
+          const js = await r.json();
+          const items = js.items || [];
+          const now = new Date();
+          const next = items.filter(e=> new Date(e.date) >= now).sort((a,b)=> new Date(a.date) - new Date(b.date)).slice(0,3);
+          if(next.length){
+            window.citybeatApiBase = base || window.citybeatApiBase || '';
+            upcomingEl.innerHTML = next.map(it=>`<article class="card upcoming-card" data-event-id="${it.id}"><img width="260" height="150" loading="eager" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%22150%22%3E%3Crect fill=%22%234E8A5D%22 width=%22260%22 height=%22150%22/%3E%3Ctext fill=%22white%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EEvent%3C/text%3E%3C/svg%3E'" src="${it.thumb || 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=700&q=80'}" alt="${it.title}"><h3>${it.title}</h3><p>${it.short}</p></article>`).join('');
+            upcomingEl.querySelectorAll('.upcoming-card').forEach(c=> {
+              if(!c.dataset.clickBound) {
+                c.dataset.clickBound = '1';
+                c.addEventListener('click', ()=>{
+                  const id = c.getAttribute('data-event-id');
+                  location.href = '/events/index.html?eventId=' + encodeURIComponent(id);
+                });
+              }
+            });
+            return; // done
+          }
+        }catch(e){ /* try next base */ }
+      }
+
+      // fallback to static events.json file and filter client-side
+      try{
+        const r2 = await fetch('/events/events.json');
+        if(!r2.ok) throw new Error('no static');
+        const all = await r2.json();
+        const now = new Date();
+        const next = all.filter(e=>{
+          const d = new Date(e.date);
+          const diff = (d - now)/(1000*60*60*24);
+          return diff >= 0 && diff <= 7;
+        }).sort((a,b)=> new Date(a.date) - new Date(b.date)).slice(0,3);
+        if(next.length){
+          upcomingEl.innerHTML = next.map(it=>`<article class="card upcoming-card" data-event-id="${it.id}"><img width="260" height="150" loading="eager" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%22150%22%3E%3Crect fill=%22%234E8A5D%22 width=%22260%22 height=%22150%22/%3E%3Ctext fill=%22white%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EEvent%3C/text%3E%3C/svg%3E'" src="${it.thumb || 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=700&q=80'}" alt="${it.title}"><h3>${it.title}</h3><p>${it.short}</p></article>`).join('');
+          upcomingEl.querySelectorAll('.upcoming-card').forEach(c=> {
+            if(!c.dataset.clickBound) {
+              c.dataset.clickBound = '1';
+              c.addEventListener('click', ()=>{
+                const id = c.getAttribute('data-event-id');
+                location.href = '/events/index.html?eventId=' + encodeURIComponent(id);
+              });
+            }
+          });
+        }
+      }catch(e){ /* give up */ }
+    }
+
+    // Prevent duplicate loading with execution guard
+    if(!window.__homeDataLoaded) {
+      window.__homeDataLoaded = true;
+      fetchCategories().then(cats => renderTiles(cats)).catch(()=>{});
+      loadUpcoming();
+      loadFeatured();
+      loadFavorites();
+      loadSaved();
+    }
+  })();
+
+  // Load user's favorite events
+  async function loadFavorites(){
+    const container = document.getElementById('main-favorites');
+    if(!container) return;
+    const user = localStorage.getItem('username') || 'demo';
+    const apiBase = window.citybeatApiBase || 'http://localhost:3000';
+    
+    try{
+      // Get user's favorites list
+      const userRes = await fetch(`${apiBase}/api/user/${user}`);
+      if(!userRes.ok) throw new Error('no user data');
+      const userData = await userRes.json();
+      const favIds = userData.profile?.favorites || [];
+      
+      if(!favIds.length){
+        container.innerHTML = '<p style="color:#666;text-align:center;padding:20px;">No favorite events yet. Start exploring!</p>';
+        return;
+      }
+      
+      // Get all events and filter by favorites
+      const eventsRes = await fetch(`${apiBase}/api/events?page=1&pageSize=1000`);
+      if(!eventsRes.ok) throw new Error('no events');
+      const eventsData = await eventsRes.json();
+      const allEvents = eventsData.items || [];
+      const favEvents = allEvents.filter(e => favIds.includes(Number(e.id)));
+      
+      if(favEvents.length){
+        container.innerHTML = favEvents.map(it=>`<article class="card" data-event-id="${it.id}"><img width="320" height="180" loading="eager" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect fill=%22%234E8A5D%22 width=%22320%22 height=%22180%22/%3E%3Ctext fill=%22white%22 font-family=%22Arial%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EEvent%3C/text%3E%3C/svg%3E'" src="${it.thumb || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80'}" alt="${it.title}"><h3>${it.title}</h3><p>${it.short}</p></article>`).join('');
+        container.querySelectorAll('.card').forEach(c=> {
+          if(!c.dataset.clickBound) {
+            c.dataset.clickBound = '1';
+            c.addEventListener('click', ()=>{
+              const id = c.getAttribute('data-event-id');
+              location.href = '/events/index.html?eventId=' + encodeURIComponent(id);
+            });
+          }
+        });
+      }
+    }catch(e){
+      container.innerHTML = '<p style="color:#666;text-align:center;padding:20px;">Unable to load favorites.</p>';
+    }
+  }
+
+  // Load user's saved events
+  async function loadSaved(){
+    const container = document.getElementById('main-saved');
+    if(!container) return;
+    const user = localStorage.getItem('username') || 'demo';
+    const apiBase = window.citybeatApiBase || 'http://localhost:3000';
+    
+    try{
+      // Get user's saved list
+      const userRes = await fetch(`${apiBase}/api/user/${user}`);
+      if(!userRes.ok) throw new Error('no user data');
+      const userData = await userRes.json();
+      const savedIds = userData.profile?.saved || [];
+      
+      if(!savedIds.length){
+        container.innerHTML = '<p style="color:#666;text-align:center;padding:20px;">No saved events yet. Start bookmarking!</p>';
+        return;
+      }
+      
+      // Get all events and filter by saved
+      const eventsRes = await fetch(`${apiBase}/api/events?page=1&pageSize=1000`);
+      if(!eventsRes.ok) throw new Error('no events');
+      const eventsData = await eventsRes.json();
+      const allEvents = eventsData.items || [];
+      const savedEvents = allEvents.filter(e => savedIds.includes(Number(e.id)));
+      
+      if(savedEvents.length){
+        container.innerHTML = savedEvents.map(it=>`<article class="card" data-event-id="${it.id}"><img width="320" height="180" loading="eager" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22%3E%3Crect fill=%22%234E8A5D%22 width=%22320%22 height=%22180%22/%3E%3Ctext fill=%22white%22 font-family=%22Arial%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EEvent%3C/text%3E%3C/svg%3E'" src="${it.thumb || 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=800&q=80'}" alt="${it.title}"><h3>${it.title}</h3><p>${it.short}</p></article>`).join('');
+        container.querySelectorAll('.card').forEach(c=> {
+          if(!c.dataset.clickBound) {
+            c.dataset.clickBound = '1';
+            c.addEventListener('click', ()=>{
+              const id = c.getAttribute('data-event-id');
+              location.href = '/events/index.html?eventId=' + encodeURIComponent(id);
+            });
+          }
+        });
+      }
+    }catch(e){
+      container.innerHTML = '<p style="color:#666;text-align:center;padding:20px;">Unable to load saved events.</p>';
+    }
+  }
+  </script>
+</body>
+</html>

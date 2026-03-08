@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CityBeat — Înregistrare</title>
+  <link rel="stylesheet" href="/header/header.css">
+  <link rel="stylesheet" href="signup.css">
+  <script src="/image-fallback.js" defer></script>
+  <script src="/header/load-header-inline.js" defer></script>
+</head>
+<body>
+  <div class="bg-city"></div>
+  <div class="bg-overlay"></div>
+  <div id="site-header"></div>
+  <main class="signup-page">
+    <form class="signup-card" id="signup-form">
+      <h1>Creare cont</h1>
+      <p class="signup-lead">Completează detaliile pentru a-ți crea contul CityBeat. Câmpurile marcate sunt obligatorii.</p>
+      <div class="error-msg" id="err"></div>
+      <div class="success-msg" id="ok"></div>
+      <div class="form-row">
+        <label for="su-username">Username *</label>
+        <input id="su-username" name="username" autocomplete="username" required>
+      </div>
+      <div class="form-row">
+        <label for="su-name">Nume afișat</label>
+        <input id="su-name" name="name" autocomplete="name">
+      </div>
+      <div class="form-row">
+        <label for="su-email">Email *</label>
+        <input id="su-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="form-row">
+        <label for="su-pass">Parolă *</label>
+        <input id="su-pass" name="password" type="password" autocomplete="new-password" required>
+        <div class="note">Minim 6 caractere.</div>
+      </div>
+      <div class="form-row">
+        <label for="su-pass2">Confirmă parola *</label>
+        <input id="su-pass2" type="password" autocomplete="new-password" required>
+      </div>
+      <div class="form-row">
+        <label for="su-country">Țară</label>
+        <input id="su-country" name="country" autocomplete="country-name">
+      </div>
+      <div class="form-row">
+        <label for="su-city">Oraș</label>
+        <input id="su-city" name="city" autocomplete="address-level2">
+      </div>
+      <div class="avatar-drop" id="avatar-drop">
+        <strong>Avatar opțional</strong>
+        <div class="note">Poți trage o imagine aici sau da click.</div>
+        <input type="file" id="avatar-input" accept="image/*" hidden>
+        <div class="avatar-preview" id="avatar-preview" style="display:none"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-outline" id="btn-cancel">Renunță</button>
+        <button type="submit" class="btn btn-primary">Creează cont</button>
+      </div>
+      <div class="note">Ai deja cont? <a href="/logIn/login.html" style="color:var(--primary-deep);font-weight:600;text-decoration:none">Autentificare</a></div>
+    </form>
+  </main>
+  <div id="site-footer"></div>
+  <script>
+    // Inject header/footer same as other pages
+    if(!window.__signupHeaderLoaded) {
+      window.__signupHeaderLoaded = true;
+      fetch('/header/header.html').then(r=>r.text()).then(html=>{ const h = document.getElementById('site-header'); h.innerHTML = html; const scripts = h.querySelectorAll('script'); scripts.forEach(s=>{ if(s.src){ if(!document.querySelector(`script[src="${s.src}"]`)){ const ns=document.createElement('script'); ns.src=s.src; ns.async=false; document.head.appendChild(ns); } } else { try { (new Function(s.textContent))(); } catch(e) { console.warn('Script exec error:', e); } } s.remove(); }); });
+    fetch('/footer/footer.html').then(r=>r.text()).then(html=>document.getElementById('site-footer').innerHTML=html).catch(()=>{});
+  </script>
+  <script src="signup.js" defer></script>
+</body>
+</html>

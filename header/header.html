@@ -1,0 +1,541 @@
+<nav class="navbar">
+  <div class="navbar-left">
+    <div class="logo-wrap">
+      <img src="/Imagini_landingPage/CityBeat.png" alt="CityBeat" class="logo-img">
+    </div>
+    <span class="logo-text">CityBeat</span>
+    <nav class="top-nav">
+  <a class="nav-text" id="nav-home" href="/landingPage/landingPage.html">Home</a>
+  <a class="nav-text" href="/events/index.html">Events</a>
+  <a class="nav-text" href="/AboutUs/index.html">About Us</a>
+      <a class="nav-text" href="/contact-us/index.html">Contact Us</a>
+    </nav>
+  </div>
+  
+  <!-- search group (hidden on landing page) -->
+  <div class="search-group" aria-hidden="true">
+    <div class="search-input">
+      <input type="search" placeholder="Search events" aria-label="Search events">
+      <button class="search-button" aria-label="Search">
+        <img class="icon search-btn-icon" src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/icons/search.svg" alt="search">
+      </button>
+    </div>
+    <div class="search-input location-input">
+      <img class="icon loc-icon" src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/icons/geo-alt.svg" alt="location">
+      <input type="text" placeholder="Iasi" aria-label="Location">
+    </div>
+  </div>
+
+  <div class="navbar-right">
+  <!-- open modal via hash target so it works when header is injected; these buttons are shown only on landing page -->
+  <div class="explore-create">
+    <a href="#auth-modal" class="nav-link explore" onclick="(function(e){ if(!location.pathname.includes('/landingPage/')){ e.preventDefault(); } })(event)">Explore</a>
+    <a href="#auth-modal" class="nav-link create" onclick="(function(e){ if(!location.pathname.includes('/landingPage/')){ e.preventDefault(); } })(event)">Create</a>
+  </div>
+  <div class="nav-spacer" aria-hidden="true"></div>
+  
+  <div class="auth-buttons">
+    <button type="button" class="btn-login" onclick="location.href='/logIn/login.html'">Log in</button>
+    <button type="button" class="btn-signup" onclick="location.href='/signup/index.html'">Sign up</button>
+  </div>
+
+  <!-- user buttons (notifications + profile) shown on non-landing pages -->
+  <div class="user-buttons" aria-hidden="true">
+    <div class="user-stack">
+      <button class="btn-notif" title="Notifications">
+        <img class="icon" src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/icons/bell.svg" alt="notifications">
+      </button>
+      <button class="btn-profile-image" title="Profile">
+        <img class="profile-img" src="https://randomuser.me/api/portraits/men/75.jpg" alt="profile">
+      </button>
+    </div>
+  </div>
+  </div>
+</nav>
+
+    <script>
+      (function(){ if(window.__citybeatHeaderSearchInit) return; window.__citybeatHeaderSearchInit = true;
+        // Ensure a notification panel exists and expose a global refreshNotifications function
+        function ensureNotifPanel(){
+          if(!document.querySelector('.notif-panel')){
+            const div = document.createElement('div');
+            div.className = 'notif-panel';
+            div.innerHTML = '<div class="np-inner"><div style="padding:12px 14px;border-bottom:1px solid #f2f2f2"><strong>Notifications</strong></div><div class="np-list" style="padding:6px"></div></div>';
+            document.body.appendChild(div);
+          }
+        }
+
+        window.refreshNotifications = async function(){
+          try{
+            ensureNotifPanel();
+            const user = localStorage.getItem('user') || 'demo';
+            const API_BASE_CANDIDATES = [ window.citybeatApiBase || '', 'http://localhost:5000', 'http://127.0.0.1:5000' ];
+            let base = window.citybeatApiBase || '';
+            let list = null;
+            for(const b of API_BASE_CANDIDATES){
+              try{
+                const r = await fetch((b || '') + '/api/user/' + encodeURIComponent(user) + '/notifications');
+                if(r.ok){ list = await r.json(); base = b || base || ''; break; }
+              }catch(e){}
+            }
+            window.citybeatApiBase = base || window.citybeatApiBase || '';
+            if(!list) return;
+            const npList = document.querySelector('.notif-panel .np-list'); if(!npList) return;
+            npList.innerHTML = '';
+            let unread = 0;
+            (list || []).forEach(n=>{
+              const d = document.createElement('div'); d.className = 'notif-item'; d.style.cursor = 'pointer';
+              const left = document.createElement('div'); left.style.flex='1'; left.innerHTML = `<div style="font-weight:600">${(n.message||'')}</div><div class='ni-time'>${new Date(n.timestamp).toLocaleString()}</div>`;
+              d.appendChild(left);
+              d.addEventListener('click', async ()=>{
+                try{ await fetch((base || '') + '/api/user/' + encodeURIComponent(user) + '/notifications/markread', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id: n.id }) }); }catch(e){}
+                if(n.eventId) location.href = '/events/index.html?eventId=' + encodeURIComponent(n.eventId);
+              });
+              npList.appendChild(d);
+              if(!n.read) unread++;
+            });
+            const existingBadge = document.querySelector('.btn-notif .notif-badge'); if(existingBadge) existingBadge.remove();
+            const notifBtn = document.querySelector('.btn-notif');
+            if(unread > 0 && notifBtn){ const b = document.createElement('span'); b.className='notif-badge'; b.textContent = String(unread); notifBtn.style.position='relative'; notifBtn.appendChild(b); }
+          }catch(e){ console.warn('refreshNotifications error', e); }
+        };
+
+        // wire search inputs in header to provide suggestions and redirect to events page
+        function wireSearch(){
+          const searchGroup = document.querySelector('.search-group'); if(!searchGroup) return;
+          const textInput = searchGroup.querySelector('.search-input input[type="search"]');
+          const searchBtn = searchGroup.querySelector('.search-button');
+          const locInput = searchGroup.querySelector('.location-input input[type="text"]');
+
+          // Create suggestion dropdown for search input (events)
+          let eventSugBox = searchGroup.querySelector('.event-suggestions');
+          if(!eventSugBox && textInput){
+            eventSugBox = document.createElement('div');
+            eventSugBox.className = 'event-suggestions';
+            eventSugBox.style.cssText = 'position:absolute;display:none;background:#fff;border:1px solid #e0e0e0;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);max-height:320px;overflow-y:auto;z-index:1000;width:100%;top:calc(100% + 4px);left:0;';
+            const wrapper = searchGroup.querySelector('.search-input');
+            wrapper.style.position = wrapper.style.position || 'relative';
+            wrapper.appendChild(eventSugBox);
+          }
+
+          // Create suggestion dropdown for location input (cities)
+          let locSugBox = searchGroup.querySelector('.location-suggestions');
+          if(!locSugBox && locInput){
+            locSugBox = document.createElement('div');
+            locSugBox.className = 'location-suggestions';
+            locSugBox.style.cssText = 'position:absolute;display:none;background:#fff;border:1px solid #e0e0e0;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);max-height:320px;overflow-y:auto;z-index:1000;width:100%;top:calc(100% + 4px);left:0;';
+            const wrapper = searchGroup.querySelector('.location-input');
+            wrapper.style.position = wrapper.style.position || 'relative';
+            wrapper.appendChild(locSugBox);
+          }
+
+          // debounce helper
+          let debounceTimer = null;
+          function debounce(fn, ms){ return function(...args){ clearTimeout(debounceTimer); debounceTimer = setTimeout(()=>fn.apply(this,args), ms); }; }
+
+          // Fetch event suggestions
+          async function fetchEventSuggestions(q){
+            if(!q || q.length < 2){ if(eventSugBox) eventSugBox.style.display='none'; return; }
+            const API_BASE_CANDIDATES = [ window.citybeatApiBase || '', 'http://localhost:3000', 'http://localhost:5000', 'http://127.0.0.1:3000' ];
+            let data = null; let base = window.citybeatApiBase || '';
+            for(const b of API_BASE_CANDIDATES){
+              try{
+                const url = (b || '') + '/api/events?page=1&pageSize=8&q=' + encodeURIComponent(q);
+                const r = await fetch(url);
+                if(r.ok){ data = await r.json(); base = b || base || ''; break; }
+              }catch(e){}
+            }
+            window.citybeatApiBase = base || window.citybeatApiBase || '';
+            if(!data || !data.items || !eventSugBox) { if(eventSugBox) eventSugBox.style.display='none'; return; }
+            const items = data.items || [];
+            if(items.length === 0){
+              eventSugBox.innerHTML = '<div style="padding:12px;color:#999;text-align:center;">Nu s-au găsit evenimente</div>';
+              eventSugBox.style.display = 'block';
+              return;
+            }
+            eventSugBox.innerHTML = '';
+            items.forEach(it => {
+              const row = document.createElement('div');
+              row.style.cssText = 'padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f5f5f5;';
+              const thumb = it.thumb || 'https://images.unsplash.com/photo-1505685296765-3a2736de412f?w=80&q=60';
+              row.innerHTML = `<div style="width:50px;height:50px;border-radius:6px;background:url('${thumb}') center/cover;flex-shrink:0;"></div><div style="flex:1"><div style="font-weight:500;color:#333;">${it.title||''}</div><div style="font-size:12px;color:#888;margin-top:2px;">${it.city||''} • ${it.date||''}</div></div>`;
+              row.addEventListener('click', ()=>{
+                eventSugBox.style.display='none';
+                location.href = '/events/index.html?eventId=' + encodeURIComponent(it.id);
+              });
+              row.addEventListener('mouseover', ()=> row.style.background = '#f6f6f8');
+              row.addEventListener('mouseout', ()=> row.style.background = 'transparent');
+              eventSugBox.appendChild(row);
+            });
+            eventSugBox.style.display = 'block';
+          }
+
+          const debFetchEvent = debounce((v)=> fetchEventSuggestions(v), 300);
+
+          // Fetch city suggestions
+          async function fetchCitySuggestions(q){
+            if(!q || q.length < 1){ if(locSugBox) locSugBox.style.display='none'; return; }
+            const API_BASE_CANDIDATES = [ window.citybeatApiBase || '', 'http://localhost:3000', 'http://localhost:5000', 'http://127.0.0.1:3000' ];
+            let list = null; let base = window.citybeatApiBase || '';
+            for(const b of API_BASE_CANDIDATES){
+              try{
+                const url = (b || '') + '/api/events/cities?page=1&pageSize=8&q=' + encodeURIComponent(q);
+                const r = await fetch(url);
+                if(r.ok){ list = await r.json(); base = b || base || ''; break; }
+              }catch(e){}
+            }
+            window.citybeatApiBase = base || window.citybeatApiBase || '';
+            if(!list || !list.items || !locSugBox) { if(locSugBox) locSugBox.style.display='none'; return; }
+            const items = list.items || [];
+            if(items.length === 0){
+              locSugBox.innerHTML = '<div style="padding:12px;color:#999;text-align:center;">Nu s-au găsit orașe</div>';
+              locSugBox.style.display = 'block';
+              return;
+            }
+            locSugBox.innerHTML = '';
+            items.forEach(it => {
+              const row = document.createElement('div');
+              row.style.cssText = 'padding:10px 14px;cursor:pointer;display:flex;align-items:center;border-bottom:1px solid #f5f5f5;';
+              row.innerHTML = `<div style="flex:1"><div style="font-weight:500;color:#333;">${it.name||''}</div><div style="font-size:12px;color:#888;margin-top:2px;">${it.count||0} evenimente</div></div>`;
+              row.addEventListener('click', ()=>{
+                if(locInput) locInput.value = it.name;
+                locSugBox.style.display='none';
+                performSearch();
+              });
+              row.addEventListener('mouseover', ()=> row.style.background = '#f6f6f8');
+              row.addEventListener('mouseout', ()=> row.style.background = 'transparent');
+              locSugBox.appendChild(row);
+            });
+            locSugBox.style.display = 'block';
+          }
+
+          const debFetchCity = debounce((v)=> fetchCitySuggestions(v), 250);
+
+          // Wire location input
+          if(locInput){
+            locInput.addEventListener('input', (ev)=>{ debFetchCity(ev.target.value.trim()); });
+            locInput.addEventListener('keydown', (ev)=>{
+              if(ev.key === 'Enter'){ ev.preventDefault(); if(locSugBox) locSugBox.style.display='none'; performSearch(); }
+              if(ev.key === 'Escape'){ if(locSugBox) locSugBox.style.display='none'; }
+            });
+            locInput.addEventListener('focus', (ev)=>{ if(ev.target.value.trim()) debFetchCity(ev.target.value.trim()); });
+
+                    // Wire search input (events autocomplete)
+                    if(textInput){
+                      textInput.addEventListener('input', (ev)=>{ debFetchEvent(ev.target.value.trim()); });
+                      textInput.addEventListener('keydown', (ev)=>{
+                        if(ev.key === 'Enter'){ ev.preventDefault(); if(eventSugBox) eventSugBox.style.display='none'; performSearch(); }
+                        if(ev.key === 'Escape'){ if(eventSugBox) eventSugBox.style.display='none'; }
+                      });
+                      textInput.addEventListener('focus', (ev)=>{ if(ev.target.value.trim()) debFetchEvent(ev.target.value.trim()); });
+                    }
+          }
+
+          function performSearch(){
+            const q = (textInput && textInput.value || '').trim();
+            const loc = (locInput && locInput.value || '').trim();
+            const params = new URLSearchParams(); if(q) params.set('q', q); if(loc) params.set('loc', loc);
+            const qs = params.toString();
+            location.href = '/events/index.html' + (qs ? ('?' + qs) : '');
+          }
+
+          if(searchBtn) searchBtn.addEventListener('click', performSearch);
+          
+          // Close suggestions when clicking outside
+          document.addEventListener('click', (ev)=>{ 
+            if(!searchGroup.contains(ev.target)) {
+                            if(eventSugBox) eventSugBox.style.display='none';
+              if(locSugBox) locSugBox.style.display='none';
+            }
+          });
+        }
+        // Call wireSearch immediately if DOM is ready, otherwise wait for DOMContentLoaded
+        if(document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', wireSearch);
+        } else {
+          wireSearch();
+        }
+      })();
+    </script>
+    <script>
+      // robust profile menu wiring using event delegation so it works even when header is injected
+      (function(){ if(window.__citybeatProfileMenuInit) return; window.__citybeatProfileMenuInit = true;
+        let pm = null;
+        
+        // Define updateProfileMenuContent globally first
+        window.updateProfileMenuContent = function(menu) {
+          const userName = localStorage.getItem('userName') || 'Milo James';
+          const userEmail = localStorage.getItem('userEmail') || 'milo.james@example.com';
+          const userAvatar = localStorage.getItem('userAvatar') || 'https://randomuser.me/api/portraits/men/75.jpg';
+          menu.innerHTML = `<div class="pm-header"><img src="${userAvatar}"><div><div class="pm-name">${userName}</div><div class="pm-email">${userEmail}</div></div></div><ul class="pm-list"><li data-action="profile">Profile</li><li data-action="settings">Settings</li><li data-action="logout">Logout</li></ul>`;
+        };
+        
+        function ensureMenu(){
+          if(pm) return pm;
+          pm = document.querySelector('.profile-menu');
+          if(!pm){
+            pm = document.createElement('div'); pm.className = 'profile-menu';
+            window.updateProfileMenuContent(pm);
+            document.body.appendChild(pm);
+          }
+          return pm;
+        }
+
+        function showMenuFor(button){
+          const menu = ensureMenu();
+          // Update content with latest data before showing
+          window.updateProfileMenuContent(menu);
+          // toggle
+          if(menu.style.display === 'block') { menu.style.display = 'none'; return; }
+          menu.style.display = 'block';
+          menu.style.visibility = 'hidden';
+          menu.style.left = '0px'; menu.style.top = '0px';
+          requestAnimationFrame(()=>{
+            const rect = button.getBoundingClientRect();
+            const menuW = menu.offsetWidth;
+            const left = Math.max(8, rect.right - menuW);
+            menu.style.left = (left + window.scrollX) + 'px';
+            menu.style.top = (rect.bottom + 8 + window.scrollY) + 'px';
+            menu.style.visibility = 'visible';
+          });
+        }
+
+        function hideMenu(){ if(pm) pm.style.display = 'none'; }
+
+        document.addEventListener('click', function(e){
+          const btn = e.target.closest('.btn-profile-image');
+          const clickedMenuItem = e.target.closest('.profile-menu li[data-action]');
+          if(btn){ e.stopPropagation(); showMenuFor(btn); return; }
+          if(clickedMenuItem){
+            const act = clickedMenuItem.getAttribute('data-action');
+            if(act === 'profile'){
+              fetch('/profile/index.html', { method: 'HEAD' }).then(r=>{ if(r.ok) location.href = '/profile/index.html'; else console.warn('Profile page not found'); }).catch(()=> console.warn('Profile page not found'));
+              } else if(act === 'settings'){
+                fetch('/settings/index.html', { method: 'HEAD' }).then(r=>{ if(r.ok) location.href = '/settings/index.html'; else console.warn('Settings page not found'); }).catch(()=> console.warn('Settings page not found'));
+              } else if(act === 'logout'){
+                // confirmation modal
+                if(confirm('Log out and return to landing page?')){
+                  // clear stored user info and redirect
+                  localStorage.removeItem('user'); localStorage.removeItem('userName'); localStorage.removeItem('userEmail');
+                  location.href = '/landingPage/index.html';
+                }
+              }
+            return;
+          }
+          // click elsewhere
+          if(!e.target.closest('.profile-menu')) hideMenu();
+        });
+
+        document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hideMenu(); });
+      })();
+    </script>
+    <script>
+      // Extra wiring to ensure notif and profile buttons toggle their panels reliably
+      (function(){ if(window.__citybeatNotifInit) return; window.__citybeatNotifInit = true;
+        function ensureNotifPanelGlobal(){
+          let p = document.querySelector('.notif-panel');
+          if(!p){
+            p = document.createElement('div'); p.className = 'notif-panel';
+            p.innerHTML = '<div class="np-inner"><div style="padding:12px 14px;border-bottom:1px solid #f2f2f2"><strong>Notifications</strong></div><div class="np-list" style="padding:6px"></div></div>';
+            p.style.position = 'absolute'; p.style.display = 'none'; p.style.zIndex = 2000; p.style.width = '360px';
+            document.body.appendChild(p);
+          }
+          return p;
+        }
+
+        function ensureProfileMenuGlobal(){
+          let m = document.querySelector('.profile-menu');
+          if(!m){
+            m = document.createElement('div'); m.className = 'profile-menu';
+            if(window.updateProfileMenuContent) window.updateProfileMenuContent(m);
+            m.style.position = 'absolute'; m.style.display = 'none'; m.style.zIndex = 2000; m.style.width = '260px';
+            document.body.appendChild(m);
+          }
+          return m;
+        }
+
+        function positionPanelUnder(panel, btn){
+          const rect = btn.getBoundingClientRect();
+          panel.style.visibility = 'hidden';
+          panel.style.display = 'block';
+          requestAnimationFrame(()=>{
+            const menuW = panel.offsetWidth;
+            const left = Math.max(8, rect.right - menuW);
+            panel.style.left = (left + window.scrollX) + 'px';
+            panel.style.top = (rect.bottom + 8 + window.scrollY) + 'px';
+            panel.style.visibility = 'visible';
+          });
+        }
+
+        // wire buttons once header exists - use DOMContentLoaded or immediate execution
+        function wireButtons(){
+          const notifBtn = document.querySelector('.btn-notif');
+          const profileBtn = document.querySelector('.btn-profile-image');
+          if(notifBtn){
+            notifBtn.addEventListener('click', (e)=>{
+              e.stopPropagation();
+              const panel = ensureNotifPanelGlobal();
+              // refresh contents
+              if(window.refreshNotifications) window.refreshNotifications();
+              if(panel.style.display === 'block') { panel.style.display = 'none'; return; }
+              positionPanelUnder(panel, notifBtn);
+            });
+          }
+          if(profileBtn){
+            profileBtn.addEventListener('click', (e)=>{
+              e.stopPropagation();
+              const pm = ensureProfileMenuGlobal();
+              // Update content with latest data before showing
+              if(window.updateProfileMenuContent) window.updateProfileMenuContent(pm);
+              if(pm.style.display === 'block'){ pm.style.display = 'none'; return; }
+              positionPanelUnder(pm, profileBtn);
+            });
+          }
+          
+          // Make updateProfileMenuContent available globally for profile page
+          window.updateGlobalProfile = function(userName, userEmail, userAvatar) {
+            // Update profile menu
+            const pm = document.querySelector('.profile-menu');
+            if(pm && window.updateProfileMenuContent) window.updateProfileMenuContent(pm);
+            
+            // Update profile image in header
+            const headerImg = document.querySelector('.profile-img');
+            if(headerImg && userAvatar) headerImg.src = userAvatar;
+          };
+          // hide panels when clicking elsewhere
+          document.addEventListener('click', ()=>{ const p = document.querySelector('.notif-panel'); if(p) p.style.display = 'none'; const m = document.querySelector('.profile-menu'); if(m) m.style.display = 'none'; });
+        }
+        
+        // Call wireButtons when DOM is ready
+        if(document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', wireButtons);
+        } else {
+          wireButtons();
+        }
+      })();
+    </script>
+  </div>
+</nav>
+
+  <script>
+    // Show header features site-wide except on the landing page.
+    // Landing pages are identified by paths that include '/landingPage/' or '/landingPage.html' or root '/'.
+    (function(){
+      try{
+        const p = location.pathname || '';
+        const isLanding = p === '/' || p.includes('/landingPage/') || p.endsWith('/landingPage.html') || p.toLowerCase().endsWith('/index.html') && p.toLowerCase().includes('/landingpage/');
+        const searchGroup = document.querySelector('.search-group');
+        const userButtons = document.querySelector('.user-buttons');
+        const authButtons = document.querySelector('.auth-buttons');
+        const exploreCreate = document.querySelector('.explore-create');
+
+        if(isLanding){
+          if(searchGroup) searchGroup.style.display = 'none';
+          if(userButtons) userButtons.style.display = 'none';
+          if(authButtons) authButtons.style.display = 'flex';
+          if(exploreCreate) exploreCreate.style.display = 'flex';
+        } else {
+          if(searchGroup) { searchGroup.style.display = 'flex'; searchGroup.setAttribute('aria-hidden','false'); }
+          if(userButtons) { userButtons.style.display = 'flex'; userButtons.setAttribute('aria-hidden','false'); }
+          if(authButtons) authButtons.style.display = 'none';
+          if(exploreCreate) exploreCreate.style.display = 'none';
+        }
+      }catch(e){ console.warn('header visibility script error', e); }
+    })();
+  </script>
+
+  <script>
+    // set profile image in header from stored user profile (prioritize localStorage)
+    (async function(){
+      try{
+        // First check localStorage for avatar
+        const localAvatar = localStorage.getItem('userAvatar');
+        if(localAvatar) {
+          const img = document.querySelector('.profile-img'); 
+          if(img) img.src = localAvatar;
+          // update any profile-menu images if present
+          document.querySelectorAll('.profile-menu img, .pm-header img').forEach(i=>{ try{i.src = localAvatar;}catch{} });
+          return; // Use localStorage data if available
+        }
+        
+        // Fallback to API if no localStorage data
+        const user = localStorage.getItem('user') || 'demo';
+        const candidates = [ window.citybeatApiBase || '', 'http://localhost:5000', 'http://127.0.0.1:5000' ];
+        for(const b of candidates){
+          try{
+            const base = b || '';
+            const res = await fetch(base + '/api/user/' + encodeURIComponent(user));
+            if(!res.ok) continue;
+            const j = await res.json();
+            const profile = (j && j.profile) || j;
+            const avatar = profile?.avatarDataUrl || profile?.avatar || '';
+            if(avatar){
+              const img = document.querySelector('.profile-img'); if(img) img.src = avatar;
+              // update any profile-menu images if present
+              document.querySelectorAll('.profile-menu img, .pm-header img').forEach(i=>{ try{i.src = avatar;}catch{} });
+              // Store in localStorage for future use
+              localStorage.setItem('userAvatar', avatar);
+              window.citybeatApiBase = base || window.citybeatApiBase || '';
+              break;
+            }
+          }catch(e){ /* try next candidate */ }
+        }
+      }catch(e){ console.warn('setProfileImage error', e); }
+    })();
+  </script>
+
+<!-- Auth modal (opened by linking to #auth-modal) -->
+<div id="auth-modal" class="auth-modal" aria-hidden="true">
+  <div class="auth-modal__overlay" tabindex="-1"></div>
+  <div class="auth-modal__panel" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <button class="auth-modal__close" aria-label="Close" onclick="location.hash='';">×</button>
+    <h3 id="auth-modal-title">Please sign in or create an account</h3>
+    <p class="auth-modal__desc">To continue you need an account. Choose an option:</p>
+
+    <div class="auth-modal__actions">
+      <a class="modal-btn modal-btn-login" href="/logIn/login.html">Log in</a>
+      <a class="modal-btn modal-btn-signup" href="/signup/index.html">Sign up</a>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+// auth nav visibility & logout handling
+(function(){
+  function updateAuthLinks(){
+    const loggedIn = localStorage.getItem('isLoggedIn') === '1';
+    const pub = document.querySelector('.nav-public');
+    const priv = document.querySelector('.nav-private');
+    if(pub && priv){
+      if(loggedIn){ pub.style.display='none'; priv.style.display='flex'; }
+      else { pub.style.display='flex'; priv.style.display='none'; }
+    }
+    // Update Home link based on login state
+    const homeLink = document.getElementById('nav-home');
+    if(homeLink){
+      if(loggedIn){
+        homeLink.href = '/home/index.html';
+      } else {
+        homeLink.href = '/landingPage/landingPage.html';
+      }
+    }
+  }
+  updateAuthLinks();
+  window.addEventListener('storage', updateAuthLinks);
+  const logout = document.getElementById('nav-logout');
+  if(logout){
+    logout.addEventListener('click', function(e){
+      e.preventDefault();
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('userEmail');
+      localStorage.removeItem('userName');
+      updateAuthLinks();
+      location.href = '/landingPage/landingPage.html';
+    });
+  }
+  if(window.reinitCityBeatHeader){
+    const orig = window.reinitCityBeatHeader;
+    window.reinitCityBeatHeader = function(){ orig(); updateAuthLinks(); };
+  }
+})();
+</script>
